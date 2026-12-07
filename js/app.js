@@ -1,5 +1,5 @@
-import { BUILTIN_AVATARS, PRESETS } from './presets.js';
-import { renderNewsCard } from './renderer.js';
+import { BUILTIN_AVATARS, PRESETS } from './presets.js?v=2';
+import { renderNewsCard } from './renderer.js?v=2';
 
 const STORAGE_KEY = 'news_meme_studio_state_v2';
 

@@ -1,4 +1,4 @@
-import { THEMES } from './presets.js';
+import { THEMES } from './presets.js?v=2';
 
 const LOGICAL_WIDTH = 720;
 const EXPORT_SCALE = 2;
