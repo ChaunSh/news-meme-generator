@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>头条整活生成器 — News Meme Studio</title>
+  <meta name="description" content="纯前端自定义新闻头条梗图生成器，支持双图并排、自由换图、粘贴剪贴板、一键高清导出与分享。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34' font-family='sans-serif' font-weight='900' fill='%23ffffff'%3EN%3C/text%3E%3Ccircle cx='49' cy='15' r='6' fill='%23ef4444'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span>N</span>
+          <i class="brand-dot"></i>
+        </div>
+        <div class="brand-text">
+          <h1>头条整活生成器</h1>
+          <p>纯前端新闻梗图工坊 · 支持拖拽 / Ctrl+V 贴图 / 长按保存</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnRandomPreset" class="btn btn-ghost" type="button" title="随机来一条离谱新闻">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          <span>随机整活</span>
+        </button>
+        <button id="btnShareLink" class="btn btn-ghost" type="button" title="复制带当前文案的分享链接">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>分享文案</span>
+        </button>
+        <button id="btnReset" class="btn btn-ghost" type="button" title="重置为默认内容">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>重置</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left / Top Preview Stage -->
+    <section class="stage-column" aria-label="实时预览区">
+      <div class="stage-sticky">
+        <div class="stage-header">
+          <div class="stage-badge">
+            <span class="pulse-dot"></span>
+            <span>实时高清预览</span>
+          </div>
+          <span class="stage-hint">手机端可直接长按图片保存 · 电脑端支持 Ctrl+V 粘贴图片</span>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <div class="preview-card-shell">
+            <img id="previewImage" class="preview-image" alt="生成的新闻梗图预览" draggable="false" />
+            <canvas id="renderCanvas" class="hidden-canvas" aria-hidden="true"></canvas>
+          </div>
+        </div>
+
+        <div class="export-bar">
+          <button id="btnDownload" class="btn btn-primary btn-lg" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>下载高清 PNG</span>
+          </button>
+          <button id="btnCopyImage" class="btn btn-secondary btn-lg" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>复制图片</span>
+          </button>
+          <button id="btnSwapImages" class="btn btn-outline btn-lg" type="button" title="互换左右两张图片">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span>互换左右图</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right / Bottom Editor Panel -->
+    <section class="editor-column" aria-label="参数编辑区">
+      <!-- Presets Panel -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>灵感模板</h2>
+          <span class="panel-sub">一键填入好玩文案，再自己随便改</span>
+        </div>
+        <div id="presetList" class="preset-grid"></div>
+      </div>
+
+      <!-- Text Content Panel -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>新闻文案</h2>
+          <span class="panel-sub">想要什么自己填</span>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="inputCategory">顶部分类标签</label>
+            <div class="chip-row" id="categoryChips">
+              <button type="button" class="chip" data-value="News · AI">News · AI</button>
+              <button type="button" class="chip" data-value="Breaking · Tech">Breaking · Tech</button>
+              <button type="button" class="chip" data-value="突发 · 财经">突发 · 财经</button>
+              <button type="button" class="chip" data-value="独家 · 二次元">独家 · 二次元</button>
+            </div>
+          </div>
+          <input id="inputCategory" type="text" maxlength="60" placeholder="例如：News · AI" />
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="inputHeadline">主标题</label>
+            <span class="char-count" id="headlineCount">0 字</span>
+          </div>
+          <textarea id="inputHeadline" rows="3" maxlength="160" placeholder="输入你的重磅头条新闻..."></textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="inputQuote">副标题 / 采访引语</label>
+            <label class="toggle-inline">
+              <input id="toggleQuote" type="checkbox" checked />
+              <span>显示引语</span>
+            </label>
+          </div>
+          <textarea id="inputQuote" rows="2" maxlength="180" placeholder="“他能使出那样的手段对别人，总有一天也会这么对我们” 一位知情人士说道。"></textarea>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="inputDate">发布日期</label>
+              <div class="mini-actions">
+                <button id="btnDateEn" type="button" class="link-btn">今日(英)</button>
+                <button id="btnDateZh" type="button" class="link-btn">今日(中)</button>
+              </div>
+            </div>
+            <input id="inputDate" type="text" maxlength="40" placeholder="November 19, 2026" />
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="selectTheme">卡片风格</label>
+            </div>
+            <select id="selectTheme">
+              <option value="classic">经典白底 (News · AI 原版风)</option>
+              <option value="breaking">突发快讯 (红标强调风)</option>
+              <option value="dark">深夜暗黑 (极客深色风)</option>
+              <option value="journal">财经周刊 (暖纸衬线风)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="rangeTitleSize">标题字号</label>
+              <span class="range-val" id="titleSizeVal">42px</span>
+            </div>
+            <input id="rangeTitleSize" type="range" min="28" max="54" step="1" value="42" />
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="selectLayout">配图布局</label>
+            </div>
+            <select id="selectLayout">
+              <option value="dual">双图并排（经典 1:1 对比）</option>
+              <option value="dual-tall">双图并排（竖屏 4:5 肖像）</option>
+              <option value="single">单图大图（16:10 头条）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-options-row">
+          <label class="toggle-inline">
+            <input id="toggleParodyBadge" type="checkbox" />
+            <span>右下角显示「纯属虚构 · 娱乐整活」水印</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Images Panel -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>配图管理</h2>
+          <span class="panel-sub">点击上传、拖入图片，或点选槽位后按 Ctrl+V 粘贴</span>
+        </div>
+
+        <div class="paste-tip-bar">
+          <span>当前剪贴板粘贴目标：</span>
+          <div class="segmented" role="group" aria-label="选择粘贴目标图槽">
+            <button type="button" class="seg-btn active" data-paste-target="0">左图 / 主图</button>
+            <button type="button" class="seg-btn" data-paste-target="1">右图</button>
+          </div>
+        </div>
+
+        <div class="image-slots-grid" id="imageSlotsGrid">
+          <!-- Slot 0 -->
+          <div class="slot-card active-target" data-slot="0" id="slotCard0">
+            <div class="slot-header">
+              <span class="slot-title" id="slotTitle0">左图（主角）</span>
+              <button type="button" class="link-btn" data-action="reset-transform" data-slot="0">复位缩放</button>
+            </div>
+            <div class="dropzone" id="dropzone0" data-slot="0">
+              <img id="thumb0" class="slot-thumb" alt="左图缩略图" />
+              <div class="dropzone-overlay">
+                <span>点击上传 / 拖入图片</span>
+              </div>
+              <input type="file" id="fileInput0" accept="image/*" hidden />
+            </div>
+
+            <div class="slot-controls">
+              <div class="mini-slider">
+                <span>缩放</span>
+                <input type="range" id="zoom0" min="1" max="2.6" step="0.02" value="1" />
+              </div>
+              <div class="mini-slider">
+                <span>水平</span>
+                <input type="range" id="panX0" min="-100" max="100" step="1" value="0" />
+              </div>
+              <div class="mini-slider">
+                <span>垂直</span>
+                <input type="range" id="panY0" min="-100" max="100" step="1" value="0" />
+              </div>
+            </div>
+
+            <div class="avatar-picker">
+              <span class="picker-label">内置梗图素材：</span>
+              <div class="avatar-row" id="avatarPicker0"></div>
+            </div>
+          </div>
+
+          <!-- Slot 1 -->
+          <div class="slot-card" data-slot="1" id="slotCard1">
+            <div class="slot-header">
+              <span class="slot-title">右图（受害者 / 反应）</span>
+              <button type="button" class="link-btn" data-action="reset-transform" data-slot="1">复位缩放</button>
+            </div>
+            <div class="dropzone" id="dropzone1" data-slot="1">
+              <img id="thumb1" class="slot-thumb" alt="右图缩略图" />
+              <div class="dropzone-overlay">
+                <span>点击上传 / 拖入图片</span>
+              </div>
+              <input type="file" id="fileInput1" accept="image/*" hidden />
+            </div>
+
+            <div class="slot-controls">
+              <div class="mini-slider">
+                <span>缩放</span>
+                <input type="range" id="zoom1" min="1" max="2.6" step="0.02" value="1" />
+              </div>
+              <div class="mini-slider">
+                <span>水平</span>
+                <input type="range" id="panX1" min="-100" max="100" step="1" value="0" />
+              </div>
+              <div class="mini-slider">
+                <span>垂直</span>
+                <input type="range" id="panY1" min="-100" max="100" step="1" value="0" />
+              </div>
+            </div>
+
+            <div class="avatar-picker">
+              <span class="picker-label">内置梗图素材：</span>
+              <div class="avatar-row" id="avatarPicker1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="editor-footer">
+        <p>所有图片均在浏览器本地渲染生成，不会上传到任何服务器。仅供娱乐整活，请勿用于传播虚假信息或侵犯他人权益。</p>
+      </footer>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
