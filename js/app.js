@@ -1,7 +1,7 @@
 import { BUILTIN_AVATARS, PRESETS } from './presets.js';
 import { renderNewsCard } from './renderer.js';
 
-const STORAGE_KEY = 'news_meme_studio_state_v1';
+const STORAGE_KEY = 'news_meme_studio_state_v2';
 
 const avatarMap = new Map(BUILTIN_AVATARS.map((a) => [a.id, a]));
 
@@ -21,6 +21,7 @@ function getDefaultState() {
     theme: first.theme,
     titleSize: 40,
     layout: first.layout,
+    showBreaking: first.showBreaking !== false,
     showParodyBadge: false,
     pasteTarget: 0,
     slots: [
@@ -52,6 +53,7 @@ const els = {
   rangeTitleSize: document.getElementById('rangeTitleSize'),
   titleSizeVal: document.getElementById('titleSizeVal'),
   selectLayout: document.getElementById('selectLayout'),
+  toggleBreaking: document.getElementById('toggleBreaking'),
   toggleParodyBadge: document.getElementById('toggleParodyBadge'),
   imageSlotsGrid: document.getElementById('imageSlotsGrid'),
   slotTitle0: document.getElementById('slotTitle0'),
@@ -152,6 +154,7 @@ function saveDraftToStorage() {
       theme: state.theme,
       titleSize: state.titleSize,
       layout: state.layout,
+      showBreaking: state.showBreaking,
       showParodyBadge: state.showParodyBadge,
       leftAvatarId: state.slots[0].avatarId,
       rightAvatarId: state.slots[1].avatarId
@@ -210,6 +213,7 @@ function applyPartialState(saved) {
   if (typeof saved.theme === 'string') state.theme = saved.theme;
   if (typeof saved.titleSize === 'number') state.titleSize = saved.titleSize;
   if (typeof saved.layout === 'string') state.layout = saved.layout;
+  if (typeof saved.showBreaking === 'boolean') state.showBreaking = saved.showBreaking;
   if (typeof saved.showParodyBadge === 'boolean') state.showParodyBadge = saved.showParodyBadge;
   if (typeof saved.activePresetId === 'string') state.activePresetId = saved.activePresetId;
 
@@ -235,6 +239,7 @@ function syncFormFromState() {
   els.rangeTitleSize.value = String(state.titleSize);
   els.titleSizeVal.textContent = `${state.titleSize}px`;
   els.selectLayout.value = state.layout;
+  els.toggleBreaking.checked = state.showBreaking;
   els.toggleParodyBadge.checked = state.showParodyBadge;
 
   const isSingle = state.layout === 'single';
@@ -289,6 +294,7 @@ function applyPreset(preset) {
   state.date = preset.date;
   state.theme = preset.theme;
   state.layout = preset.layout;
+  state.showBreaking = preset.showBreaking !== false;
 
   syncFormFromState();
   loadImageIntoSlot(0, getAvatarUrl(preset.leftAvatar), preset.leftAvatar, true);
@@ -421,6 +427,11 @@ function bindEvents() {
       state.pasteTarget = 0;
     }
     syncFormFromState();
+    scheduleRender();
+  });
+
+  els.toggleBreaking.addEventListener('change', (e) => {
+    state.showBreaking = e.target.checked;
     scheduleRender();
   });
 
@@ -611,6 +622,7 @@ function bindEvents() {
       theme: state.theme,
       titleSize: state.titleSize,
       layout: state.layout,
+      showBreaking: state.showBreaking,
       showParodyBadge: state.showParodyBadge,
       leftAvatarId: state.slots[0].avatarId,
       rightAvatarId: state.slots[1].avatarId

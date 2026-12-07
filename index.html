@@ -15,13 +15,12 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-logo" aria-hidden="true">
-          <span>N</span>
-          <i class="brand-dot"></i>
+        <div class="brand-logo cnn-logo" aria-hidden="true">
+          <span>CNN</span>
         </div>
         <div class="brand-text">
-          <h1>头条整活生成器</h1>
-          <p>纯前端新闻梗图工坊 · 支持拖拽 / Ctrl+V 贴图 / 长按保存</p>
+          <h1>CNN 新闻头条整活生成器</h1>
+          <p>纯前端 CNN 官网 / 电视直播突发梗图工坊 · 拖拽 / Ctrl+V 贴图 / 长按保存</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -99,10 +98,10 @@
           <div class="field-label-row">
             <label for="inputCategory">顶部分类标签</label>
             <div class="chip-row" id="categoryChips">
+              <button type="button" class="chip" data-value="CNN Tech · AI">CNN Tech · AI</button>
+              <button type="button" class="chip" data-value="CNN Business">CNN Business</button>
+              <button type="button" class="chip" data-value="World · Tokyo">World · Tokyo</button>
               <button type="button" class="chip" data-value="News · AI">News · AI</button>
-              <button type="button" class="chip" data-value="Breaking · Tech">Breaking · Tech</button>
-              <button type="button" class="chip" data-value="突发 · 财经">突发 · 财经</button>
-              <button type="button" class="chip" data-value="独家 · 二次元">独家 · 二次元</button>
             </div>
           </div>
           <input id="inputCategory" type="text" maxlength="60" placeholder="例如：News · AI" />
@@ -144,10 +143,11 @@
               <label for="selectTheme">卡片风格</label>
             </div>
             <select id="selectTheme">
-              <option value="classic">经典白底 (News · AI 原版风)</option>
-              <option value="breaking">突发快讯 (红标强调风)</option>
-              <option value="dark">深夜暗黑 (极客深色风)</option>
-              <option value="journal">财经周刊 (暖纸衬线风)</option>
+              <option value="cnn-web">CNN 官网头条（经典红标）</option>
+              <option value="cnn-tv">CNN 电视直播（突发字幕条）</option>
+              <option value="classic">极简白底（原版 News · AI）</option>
+              <option value="dark">深夜暗黑（极客深色风）</option>
+              <option value="journal">财经周刊（暖纸衬线风）</option>
             </select>
           </div>
         </div>
@@ -166,17 +166,21 @@
               <label for="selectLayout">配图布局</label>
             </div>
             <select id="selectLayout">
-              <option value="dual">双图并排（经典 1:1 对比）</option>
-              <option value="dual-tall">双图并排（竖屏 4:5 肖像）</option>
-              <option value="single">单图大图（16:10 头条）</option>
+              <option value="dual">双图并排（1:1 经典）</option>
+              <option value="dual-tall">双图并排（4:5 竖图）</option>
+              <option value="single">单图大图（16:10）</option>
             </select>
           </div>
         </div>
 
         <div class="field-options-row">
           <label class="toggle-inline">
+            <input id="toggleBreaking" type="checkbox" checked />
+            <span>显示「BREAKING NEWS」红标</span>
+          </label>
+          <label class="toggle-inline">
             <input id="toggleParodyBadge" type="checkbox" />
-            <span>右下角显示「纯属虚构 · 娱乐整活」水印</span>
+            <span>显示「纯属虚构 · 娱乐整活」水印</span>
           </label>
         </div>
       </div>
@@ -235,7 +239,7 @@
           <!-- Slot 1 -->
           <div class="slot-card" data-slot="1" id="slotCard1">
             <div class="slot-header">
-              <span class="slot-title">右图（受害者 / 反应）</span>
+              <span class="slot-title">右图（配角 / 反应）</span>
               <button type="button" class="link-btn" data-action="reset-transform" data-slot="1">复位缩放</button>
             </div>
             <div class="dropzone" id="dropzone1" data-slot="1">
